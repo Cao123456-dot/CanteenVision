@@ -1,0 +1,508 @@
+{
+  "images": 9,
+  "score": 0.18,
+  "median_ms": 64.2,
+  "p90_ms": 68.3,
+  "metrics": {
+    "top1": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 28,
+      "exact": 0,
+      "precision": 1.0,
+      "recall": 0.2222222222222222,
+      "f1": 0.36363636363636365
+    },
+    "all_masks": {
+      "tp": 25,
+      "fp": 4,
+      "fn": 11,
+      "exact": 1,
+      "precision": 0.8620689655172413,
+      "recall": 0.6944444444444444,
+      "f1": 0.7692307692307693
+    },
+    "filtered": {
+      "tp": 24,
+      "fp": 2,
+      "fn": 12,
+      "exact": 2,
+      "precision": 0.9230769230769231,
+      "recall": 0.6666666666666666,
+      "f1": 0.7741935483870968
+    }
+  },
+  "results": [
+    {
+      "photo": "011",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein"
+      ],
+      "top1": [],
+      "all_masks": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "filtered": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "inference_ms": 75.58,
+      "kcal_estimate": 524,
+      "items": [
+        {
+          "id": "vegetable",
+          "labels": [
+            "French beans"
+          ],
+          "score": 0.606,
+          "area": 0.1663,
+          "grams": 103
+        },
+        {
+          "id": "rice",
+          "labels": [
+            "rice"
+          ],
+          "score": 0.671,
+          "area": 0.0887,
+          "grams": 142
+        },
+        {
+          "id": "egg",
+          "labels": [
+            "egg"
+          ],
+          "score": 0.329,
+          "area": 0.0695,
+          "grams": 57
+        },
+        {
+          "id": "poultry",
+          "labels": [
+            "chicken duck"
+          ],
+          "score": 0.276,
+          "area": 0.0283,
+          "grams": 67
+        },
+        {
+          "id": "sauce",
+          "labels": [
+            "sauce"
+          ],
+          "score": 0.183,
+          "area": 0.0336,
+          "grams": 26
+        }
+      ]
+    },
+    {
+      "photo": "012",
+      "reference": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "top1": [
+        "sauce"
+      ],
+      "all_masks": [
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "filtered": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "inference_ms": 64.39,
+      "kcal_estimate": 560,
+      "items": [
+        {
+          "id": "noodles",
+          "labels": [
+            "noodles"
+          ],
+          "score": 0.809,
+          "area": 0.3673,
+          "grams": 226
+        },
+        {
+          "id": "poultry",
+          "labels": [
+            "chicken duck"
+          ],
+          "score": 0.244,
+          "area": 0.0984,
+          "grams": 87
+        },
+        {
+          "id": "sauce",
+          "labels": [
+            "sauce"
+          ],
+          "score": 0.925,
+          "area": 0.0419,
+          "grams": 22
+        }
+      ]
+    },
+    {
+      "photo": "013",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein"
+      ],
+      "top1": [
+        "vegetable"
+      ],
+      "all_masks": [
+        "noodles",
+        "protein",
+        "vegetable"
+      ],
+      "filtered": [
+        "noodles",
+        "protein",
+        "vegetable"
+      ],
+      "inference_ms": 66.48,
+      "kcal_estimate": 504,
+      "items": [
+        {
+          "id": "poultry",
+          "labels": [
+            "chicken duck"
+          ],
+          "score": 0.288,
+          "area": 0.0777,
+          "grams": 113
+        },
+        {
+          "id": "noodles",
+          "labels": [
+            "pasta"
+          ],
+          "score": 0.254,
+          "area": 0.0777,
+          "grams": 148
+        },
+        {
+          "id": "vegetable",
+          "labels": [
+            "broccoli",
+            "pepper"
+          ],
+          "score": 0.831,
+          "area": 0.1277,
+          "grams": 101
+        }
+      ]
+    },
+    {
+      "photo": "014",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "top1": [
+        "sauce"
+      ],
+      "all_masks": [
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "filtered": [
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "inference_ms": 64.2,
+      "kcal_estimate": 464,
+      "items": [
+        {
+          "id": "meat",
+          "labels": [
+            "steak"
+          ],
+          "score": 0.188,
+          "area": 0.0683,
+          "grams": 148
+        },
+        {
+          "id": "vegetable",
+          "labels": [
+            "carrot"
+          ],
+          "score": 0.398,
+          "area": 0.0741,
+          "grams": 102
+        },
+        {
+          "id": "sauce",
+          "labels": [
+            "sauce"
+          ],
+          "score": 0.942,
+          "area": 0.0317,
+          "grams": 40
+        }
+      ]
+    },
+    {
+      "photo": "015",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein",
+        "tofu"
+      ],
+      "top1": [
+        "vegetable"
+      ],
+      "all_masks": [
+        "rice",
+        "vegetable"
+      ],
+      "filtered": [
+        "rice",
+        "vegetable"
+      ],
+      "inference_ms": 65.4,
+      "kcal_estimate": 199,
+      "items": [
+        {
+          "id": "vegetable",
+          "labels": [
+            "cilantro mint",
+            "white button mushroom"
+          ],
+          "score": 0.579,
+          "area": 0.3882,
+          "grams": 128
+        },
+        {
+          "id": "rice",
+          "labels": [
+            "rice"
+          ],
+          "score": 0.38,
+          "area": 0.023,
+          "grams": 99
+        }
+      ]
+    },
+    {
+      "photo": "016",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein"
+      ],
+      "top1": [
+        "rice"
+      ],
+      "all_masks": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "filtered": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "inference_ms": 63.06,
+      "kcal_estimate": 564,
+      "items": [
+        {
+          "id": "meat",
+          "labels": [
+            "steak"
+          ],
+          "score": 0.276,
+          "area": 0.1387,
+          "grams": 147
+        },
+        {
+          "id": "rice",
+          "labels": [
+            "rice"
+          ],
+          "score": 0.771,
+          "area": 0.0896,
+          "grams": 147
+        },
+        {
+          "id": "vegetable",
+          "labels": [
+            "green beans"
+          ],
+          "score": 0.529,
+          "area": 0.0565,
+          "grams": 63
+        }
+      ]
+    },
+    {
+      "photo": "017",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "top1": [
+        "egg"
+      ],
+      "all_masks": [
+        "egg",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "filtered": [
+        "egg",
+        "rice",
+        "vegetable"
+      ],
+      "inference_ms": 63.67,
+      "kcal_estimate": 316,
+      "items": [
+        {
+          "id": "egg",
+          "labels": [
+            "egg"
+          ],
+          "score": 0.805,
+          "area": 0.3379,
+          "grams": 80
+        },
+        {
+          "id": "vegetable",
+          "labels": [
+            "cilantro mint",
+            "lettuce"
+          ],
+          "score": 0.639,
+          "area": 0.0998,
+          "grams": 75
+        },
+        {
+          "id": "rice",
+          "labels": [
+            "rice"
+          ],
+          "score": 0.274,
+          "area": 0.0169,
+          "grams": 91
+        }
+      ]
+    },
+    {
+      "photo": "018",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein"
+      ],
+      "top1": [
+        "vegetable"
+      ],
+      "all_masks": [
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "filtered": [
+        "rice",
+        "vegetable"
+      ],
+      "inference_ms": 64.11,
+      "kcal_estimate": 299,
+      "items": [
+        {
+          "id": "rice",
+          "labels": [
+            "rice"
+          ],
+          "score": 0.356,
+          "area": 0.091,
+          "grams": 176
+        },
+        {
+          "id": "vegetable",
+          "labels": [
+            "cilantro mint",
+            "lettuce"
+          ],
+          "score": 0.539,
+          "area": 0.1664,
+          "grams": 128
+        }
+      ]
+    },
+    {
+      "photo": "019",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "top1": [
+        "sauce"
+      ],
+      "all_masks": [
+        "protein",
+        "sauce"
+      ],
+      "filtered": [
+        "protein",
+        "sauce"
+      ],
+      "inference_ms": 63.59,
+      "kcal_estimate": 324,
+      "items": [
+        {
+          "id": "poultry",
+          "labels": [
+            "chicken duck"
+          ],
+          "score": 0.294,
+          "area": 0.2353,
+          "grams": 152
+        },
+        {
+          "id": "sauce",
+          "labels": [
+            "sauce"
+          ],
+          "score": 0.957,
+          "area": 0.0187,
+          "grams": 21
+        }
+      ]
+    }
+  ]
+}

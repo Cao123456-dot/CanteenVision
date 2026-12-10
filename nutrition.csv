@@ -1,0 +1,16 @@
+id,zh,en,kcal,protein,fat,carbs,density,portion,color,reference
+rice,米饭,Cooked rice,130,2.7,0.3,28.2,1.15,160,#e9b949,FDC 169757
+noodles,面条 / 意面,Cooked noodles,158,5.8,0.9,30.9,1.05,170,#e59a55,USDA cooked pasta proxy
+egg,鸡蛋,Fried egg,196,13.6,14.8,0.8,0.75,50,#f2ce67,FDC 173423
+meat,肉类,Prepared meat,230,24,14,2,1.10,95,#db7669,Cooked mixed-meat proxy
+poultry,鸡鸭肉,Poultry,190,26,9,0,1.10,95,#ef9a88,Cooked mixed-poultry proxy
+fried,炸肉,Fried meat,270,19,17,10,0.85,100,#d38a51,Breaded fried-meat proxy
+seafood,鱼虾 / 海鲜,Seafood,120,22,3,0,1.10,90,#76b8df,Cooked mixed-seafood proxy
+tofu,豆腐 / 豆制品,Tofu,144,17.3,8.7,2.8,1.00,70,#d5b6eb,USDA firm tofu proxy
+vegetable,蔬菜 / 菌菇,Vegetables,55,2,2,7,0.62,80,#7bc28d,Cooked mixed-vegetable proxy
+starch,薯类 / 玉米,Starchy vegetables,100,2,1,22,0.95,75,#d2be56,Cooked potato and corn proxy
+bread,面点 / 饺子,Bread and dumplings,245,8,5,42,0.75,95,#ddb99e,Mixed bread and dumpling proxy
+fruit,水果,Fruit,55,0.6,0.2,13.5,0.85,80,#eb8cad,Mixed fruit proxy
+sauce,酱汁,Sauce,170,2,10,18,0.65,25,#be90bd,Mixed sauce proxy
+soup,汤,Soup,45,3,2,4,1.00,180,#99cfd4,Mixed broth proxy
+oil,额外烹调油,Cooking oil,884,0,100,0,0.90,5,#e5ae65,USDA vegetable oil proxy

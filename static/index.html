@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182e25">
+  <title>CanteenVision · 食堂热量助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand"><span class="mark" aria-hidden="true">◉</span><strong>CanteenVision</strong><span class="sep"></span><span>食堂热量助手</span></div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>这餐吃了多少？</h1><p>上传一张餐食照片，看看识别出的食物和整餐的估算热量。</p></div>
+    </div>
+    <div class="columns">
+      <section class="panel photo-panel" aria-labelledby="photo-title">
+        <div class="heading"><h2 id="photo-title">餐食照片</h2><button type="button" class="link" id="toggle" hidden>看原图</button></div>
+        <div class="frame" id="frame">
+          <div class="empty" id="empty"><span aria-hidden="true">＋</span><strong>拍照或选择照片</strong><small>JPG、PNG、WebP、HEIC</small></div>
+          <img id="photo" alt="餐食照片" hidden>
+        </div>
+        <div class="actions">
+          <label class="button primary" for="file">上传照片</label>
+          <label class="button secondary" for="camera">拍照</label>
+          <input id="file" type="file" class="visually-hidden" accept="image/*,.heic,.heif">
+          <input id="camera" type="file" class="visually-hidden" accept="image/*" capture="environment">
+        </div>
+        <div class="examples" id="examples" hidden>
+          <p>用示例试一试</p>
+          <div class="sample-list">
+            <button type="button" class="sample" data-sample="011" hidden><img alt=""><span>豆角肉末饭</span></button>
+            <button type="button" class="sample" data-sample="014" hidden><img alt=""><span>石锅拌饭</span></button>
+            <button type="button" class="sample" data-sample="018" hidden><img alt=""><span>香菜牛肉饭</span></button>
+          </div>
+        </div>
+      </section>
+      <section class="panel results-panel" aria-labelledby="result-title">
+        <div class="summary">
+          <h2 id="result-title">本餐预估热量</h2>
+          <div class="energy"><output id="energy">—</output><span>kcal</span></div>
+          <div class="macros">
+            <div><span>蛋白质</span><output id="protein">—</output></div>
+            <div><span>脂肪</span><output id="fat">—</output></div>
+            <div><span>碳水</span><output id="carbs">—</output></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="heading"><h2>这餐有什么</h2><button type="button" class="link" id="add">＋ 添加食物</button></div>
+          <p class="status" id="status" role="status">上传照片后，这里会显示识别结果。每项食物和克数都可以修改。</p>
+          <ul id="items" aria-label="食物和份量"></ul>
+          <p class="note" id="note" hidden>份量按可见区域和常见份量估计。油、调料和被盖住的食物可手动补上。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

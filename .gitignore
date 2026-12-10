@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+/models/*.onnx
+/data/images/
+/report/figures/*.jpg
+/report/figures/*.png
+/report/*.pdf
+/results/
