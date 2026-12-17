@@ -1,0 +1,1 @@
+{"name":"canteenvision","private":true,"type":"module","scripts":{"test":"node tests/nutrition.mjs"}}

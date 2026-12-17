@@ -1,0 +1,10 @@
+﻿photo,reference,top_label,top1,all_masks,filtered,suggested,review,inference_ms,extra_ms,kcal_estimate
+011,rice egg vegetable protein,blueberry,,egg protein rice sauce vegetable,egg protein rice sauce vegetable,,egg protein rice sauce vegetable,68.59,62.44,524
+012,noodles protein sauce,sauce,sauce,noodles protein sauce vegetable,noodles protein sauce,,noodles protein sauce,63.09,62.88,560
+013,rice egg vegetable protein,broccoli,vegetable,noodles protein vegetable,noodles protein vegetable,rice sauce,noodles protein rice sauce vegetable,61.7,62.9,504
+014,rice egg vegetable protein sauce,sauce,sauce,protein sauce vegetable,protein sauce vegetable,egg,egg protein sauce vegetable,62.19,61.58,464
+015,rice vegetable protein tofu,cilantro mint,vegetable,rice vegetable,rice vegetable,protein,protein rice vegetable,61.77,63.84,199
+016,rice vegetable protein,rice,rice,protein rice vegetable,protein rice vegetable,,protein rice vegetable,63.39,63.19,564
+017,rice egg vegetable protein sauce,egg,egg,egg rice sauce vegetable,egg rice vegetable,sauce,egg rice sauce vegetable,63.94,61.5,316
+018,rice vegetable protein,tomato,vegetable,rice sauce vegetable,rice vegetable,sauce,rice sauce vegetable,63.72,63.31,299
+019,rice egg vegetable protein sauce,sauce,sauce,protein sauce,protein sauce,rice,protein rice sauce,63.49,62.88,324

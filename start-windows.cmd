@@ -18,7 +18,7 @@ if errorlevel 1 (
 ".venv\Scripts\python.exe" setup_model.py
 if errorlevel 1 goto failed
 echo Open http://127.0.0.1:8501 in your browser.
-".venv\Scripts\python.exe" app.py
+".venv\Scripts\python.exe" app.py --open
 if errorlevel 1 goto failed
 exit /b 0
 :failed

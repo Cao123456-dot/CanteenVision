@@ -3,59 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#182e25">
-  <title>CanteenVision · 食堂热量助手</title>
+  <meta name="theme-color" content="#123e35">
+  <title>CanteenVision · 食堂热量统计</title>
+  <link rel="icon" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
+  <script type="module" src="/static/app.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap brand"><span class="mark" aria-hidden="true">◉</span><strong>CanteenVision</strong><span class="sep"></span><span>食堂热量助手</span></div>
-  </header>
-  <main class="wrap">
+<header>
+  <div class="shell header">
+    <a class="brand" href="#scan"><img src="/static/logo.svg" width="36" height="36" alt="">Canteen<span>Vision</span></a>
+    <nav>
+      <a href="#scan"><i data-icon="scan"></i><span data-t="scan"></span></a>
+      <a href="#log"><i data-icon="calendar"></i><span data-t="log"></span></a>
+      <a href="#lab"><i data-icon="chart"></i><span data-t="lab"></span></a>
+    </nav>
+    <button id="language" class="quiet"><i data-icon="language"></i><span>English</span></button>
+  </div>
+</header>
+<main class="shell">
+  <noscript>请启用 JavaScript 后再打开应用。 Please enable JavaScript.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <section id="scan">
     <div class="intro">
-      <div><h1>这餐吃了多少？</h1><p>上传一张餐食照片，看看识别出的食物和整餐的估算热量。</p></div>
+      <div><h1 data-t="title"></h1><p data-t="intro"></p></div>
+      <div class="actions">
+        <button id="cameraButton" class="btn flat"><i data-icon="camera"></i><span data-t="snap"></span></button>
+        <button id="upload" class="btn"><i data-icon="upload"></i><span data-t="upload"></span></button>
+        <input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif">
+        <input type="file" hidden id="camera" accept="image/*" capture="environment">
+      </div>
     </div>
-    <div class="columns">
-      <section class="panel photo-panel" aria-labelledby="photo-title">
-        <div class="heading"><h2 id="photo-title">餐食照片</h2><button type="button" class="link" id="toggle" hidden>看原图</button></div>
-        <div class="frame" id="frame">
-          <div class="empty" id="empty"><span aria-hidden="true">＋</span><strong>拍照或选择照片</strong><small>JPG、PNG、WebP、HEIC</small></div>
-          <img id="photo" alt="餐食照片" hidden>
-        </div>
-        <div class="actions">
-          <label class="button primary" for="file">上传照片</label>
-          <label class="button secondary" for="camera">拍照</label>
-          <input id="file" type="file" class="visually-hidden" accept="image/*,.heic,.heif">
-          <input id="camera" type="file" class="visually-hidden" accept="image/*" capture="environment">
-        </div>
-        <div class="examples" id="examples" hidden>
-          <p>用示例试一试</p>
-          <div class="sample-list">
-            <button type="button" class="sample" data-sample="011" hidden><img alt=""><span>豆角肉末饭</span></button>
-            <button type="button" class="sample" data-sample="014" hidden><img alt=""><span>石锅拌饭</span></button>
-            <button type="button" class="sample" data-sample="018" hidden><img alt=""><span>香菜牛肉饭</span></button>
+    <div class="cols">
+      <div class="panel photoPanel">
+        <div id="frame">
+          <img id="photo" alt="" hidden>
+          <div id="markers"></div>
+          <div class="photoTop">
+            <span id="caption" class="glass" hidden></span>
+            <button class="glass icon" id="zoom" hidden><i data-icon="zoom"></i></button>
           </div>
-        </div>
-      </section>
-      <section class="panel results-panel" aria-labelledby="result-title">
-        <div class="summary">
-          <h2 id="result-title">本餐预估热量</h2>
-          <div class="energy"><output id="energy">—</output><span>kcal</span></div>
-          <div class="macros">
-            <div><span>蛋白质</span><output id="protein">—</output></div>
-            <div><span>脂肪</span><output id="fat">—</output></div>
-            <div><span>碳水</span><output id="carbs">—</output></div>
+          <div class="photoBottom">
+            <div id="modes" class="glass" hidden><button id="raw" data-t="photo"></button><button id="mask"><i data-icon="layers"></i><span data-t="mask"></span></button></div>
+            <button id="details" class="glass" hidden><i data-icon="info"></i><span data-t="details"></span></button>
           </div>
+          <button class="emptyUpload" id="blank" hidden><i data-icon="upload"></i><b data-t="choose"></b><small>JPG / PNG / WebP / HEIC · 20 MB</small></button>
+          <div id="loading" role="status" hidden><div class="spin"></div><b data-t="loading"></b></div>
         </div>
-        <div class="result-body">
-          <div class="heading"><h2>这餐有什么</h2><button type="button" class="link" id="add">＋ 添加食物</button></div>
-          <p class="status" id="status" role="status">上传照片后，这里会显示识别结果。每项食物和克数都可以修改。</p>
-          <ul id="items" aria-label="食物和份量"></ul>
-          <p class="note" id="note" hidden>份量按可见区域和常见份量估计。油、调料和被盖住的食物可手动补上。</p>
+        <div class="gallery" hidden>
+          <div class="line"><h2 data-t="gallery"></h2>
+            <div class="arrows"><button id="prev" class="icon"><i data-icon="left"></i></button><button id="next" class="icon"><i data-icon="right"></i></button></div>
+          </div>
+          <div id="examples"></div>
         </div>
-      </section>
+      </div>
+      <div class="panel estimate">
+        <div id="summary"></div>
+        <div class="body">
+          <div class="line"><h2 data-t="items"></h2><div class="links">
+            <button id="reset" class="quiet" hidden><i data-icon="undo"></i><span data-t="reset"></span></button>
+            <button id="add" class="link"><i data-icon="plus"></i><span data-t="add"></span></button>
+          </div></div>
+          <div class="row tableHeader"><span data-t="food"></span><span data-t="weight"></span><span data-t="energy"></span></div>
+          <ul id="items"></ul>
+          <button type="button" id="suggest" hidden></button>
+          <p id="status" role="status" hidden></p>
+          <button id="save" class="btn wide" disabled><i data-icon="bookmark"></i><span data-t="save"></span></button>
+        </div>
+      </div>
     </div>
-  </main>
+    <p class="tip"><i data-icon="info"></i><span data-t="tip"></span></p>
+  </section>
+  <section id="log" hidden>
+    <div class="intro"><div><h1 data-t="log"></h1><p data-t="logIntro"></p></div>
+      <button id="export" class="btn flat"><i data-icon="download"></i><span data-t="export"></span></button>
+    </div>
+    <div class="cols logCols">
+      <div class="panel"><div id="daySummary"></div>
+        <div class="body"><div class="line"><h2 data-t="week"></h2><span class="small">kcal</span></div><div id="week"></div></div>
+      </div>
+      <div class="panel body">
+        <div class="line dateBar"><input type="date" id="logDate" min="1900-01-01" max="9999-12-31" required><button id="today" class="link" data-t="today"></button></div>
+        <div id="meals"></div>
+        <a href="#scan" class="btn wide"><i data-icon="plus"></i><span data-t="new"></span></a>
+      </div>
+    </div>
+  </section>
+  <section id="lab" hidden>
+    <div class="intro"><div><h1 data-t="lab"></h1><p data-t="labIntro"></p></div></div>
+    <div id="results"></div>
+  </section>
+  <footer><span>CanteenVision</span><span>Macau University of Science and Technology</span></footer>
+</main>
+<dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="close" class="icon"><i data-icon="close"></i></button></div><div id="modalBody"></div></dialog>
+<dialog id="picture"><button class="glass icon"><i data-icon="close"></i></button><img alt=""></dialog>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>

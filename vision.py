@@ -40,6 +40,12 @@ CLASS_GROUPS = {
     68: "tofu", **dict.fromkeys(range(69, 103), "vegetable"),
 }
 CLASS_GROUPS[70] = "starch"
+EVAL_CLASSES = {"rice", "egg", "vegetable", "protein", "tofu", "sauce", "noodles"}
+PROTEIN = {"meat", "poultry", "fried", "seafood"}
+
+
+def coarse(keys):
+    return {("protein" if key in PROTEIN else key) for key in keys} & EVAL_CLASSES
 
 
 @lru_cache(maxsize=1)
@@ -57,6 +63,8 @@ def model():
 def open_image(source):
     """Decode, orient and cap working image size before inference."""
     with Image.open(source) as original:
+        if original.format not in {"JPEG", "PNG", "WEBP", "HEIF", "AVIF"}:
+            raise ValueError("Unsupported image format")
         if original.width * original.height > Image.MAX_IMAGE_PIXELS:
             raise ValueError("请选择 2400 万像素以下的照片。")
         image = ImageOps.exif_transpose(original).convert("RGB")
@@ -123,7 +131,7 @@ def group_masks(image, masks, min_area=MIN_AREA):
             continue
         # Assign each pixel to the highest scoring instance exactly once.
         fresh = mask & ~used
-        if fresh.mean() < min_area:
+        if not fresh.any() or fresh.mean() < min_area:
             continue
         used |= fresh
         if key not in groups:
@@ -147,11 +155,20 @@ def analyze(image, masks, elapsed=0):
         mask = group["mask"]
         color = tuple(bytes.fromhex(FOODS[key]["color"][1:]))
         overlay[mask] = overlay[mask] * 0.57 + np.array(color) * 0.43
+        # Place the interactive marker inside the largest visible region,
+        # even when the centroid lies outside a non-convex ingredient.
+        bitmap = mask.astype(np.uint8)
+        dist = cv2.distanceTransform(np.pad(bitmap, 1), cv2.DIST_L2, 3)[1:-1, 1:-1]
+        _, _, _, (cx, cy) = cv2.minMaxLoc(dist)
+        contours, _ = cv2.findContours(bitmap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(overlay, [c for c in contours if cv2.contourArea(c) > 65],
+                         -1, color, max(1, round(max(image.size) / 430)), cv2.LINE_AA)
         portion = FOODS[key]["portion"]
         grams = min(1.6 * portion, (380 * weights[key] / denominator + portion) / 2)
         output.append({
             "id": key, "labels": sorted(group["labels"]), "score": round(group["score"], 3),
             "area": round(float(mask.mean()), 4), "grams": round(grams),
+            "anchor": [round(cx / image.width, 4), round(cy / image.height, 4)],
         })
     jpeg = io.BytesIO()
     Image.fromarray(overlay).save(jpeg, "JPEG", quality=89)
@@ -163,6 +180,39 @@ def estimate(items):
         field: sum(item["grams"] * FOODS[item["id"]][field] / 100 for item in items)
         for field in ("kcal", "protein", "fat", "carbs")
     }
+
+
+def review(image, items, previews=True):
+    """A second orientation suggests missing groups, without changing the meal.
+
+    Keep only groups from the seven-category campus evaluation vocabulary.
+    A conflicting prediction on an occupied region can be a misclassification,
+    so never append it or recalculate serving shares without a user decision.
+    """
+    rotated = image.transpose(Image.Transpose.ROTATE_180)
+    masks, ms = detect(rotated)
+    groups = group_masks(rotated, masks)
+    seen = coarse(it["id"] for it in items)
+    suggestions = []
+    for key, group in groups.items():
+        new = coarse([key]) - seen
+        if not new:
+            continue
+        seen.update(new)
+        candidate = {"id": key, "score": round(group["score"], 3),
+                     "labels": sorted(group["labels"]), "grams": int(FOODS[key]["portion"])}
+        if previews:
+            # Invert the 180-degree transform to show the proposed region upright.
+            active = np.flip(group["mask"], axis=(0, 1))
+            pixels = np.asarray(image).copy()
+            pixels[~active] = pixels[~active] * 0.36
+            small = Image.fromarray(pixels)
+            small.thumbnail((300, 300))
+            data = io.BytesIO()
+            small.save(data, "JPEG", quality=88)
+            candidate["preview"] = base64.b64encode(data.getvalue()).decode("ascii")
+        suggestions.append(candidate)
+    return suggestions, ms
 
 
 if __name__ == "__main__":
