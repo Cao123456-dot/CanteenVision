@@ -1,0 +1,432 @@
+{
+  "metrics": {
+    "first": {
+      "tp": 24,
+      "fp": 2,
+      "fn": 12,
+      "exact": 2,
+      "precision": 0.9230769230769231,
+      "recall": 0.6666666666666666,
+      "f1": 0.7741935483870968
+    },
+    "mirror": {
+      "tp": 25,
+      "fp": 4,
+      "fn": 11,
+      "exact": 2,
+      "precision": 0.8620689655172413,
+      "recall": 0.6944444444444444,
+      "f1": 0.7692307692307693
+    },
+    "rotate_90": {
+      "tp": 27,
+      "fp": 4,
+      "fn": 9,
+      "exact": 1,
+      "precision": 0.8709677419354839,
+      "recall": 0.75,
+      "f1": 0.8059701492537313
+    },
+    "rotate_180": {
+      "tp": 29,
+      "fp": 4,
+      "fn": 7,
+      "exact": 2,
+      "precision": 0.8787878787878788,
+      "recall": 0.8055555555555556,
+      "f1": 0.8405797101449275
+    },
+    "rotate_270": {
+      "tp": 26,
+      "fp": 3,
+      "fn": 10,
+      "exact": 2,
+      "precision": 0.896551724137931,
+      "recall": 0.7222222222222222,
+      "f1": 0.8
+    },
+    "all_five": {
+      "tp": 29,
+      "fp": 6,
+      "fn": 7,
+      "exact": 1,
+      "precision": 0.8285714285714286,
+      "recall": 0.8055555555555556,
+      "f1": 0.8169014084507042
+    }
+  },
+  "meals": [
+    {
+      "photo": "011",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein"
+      ],
+      "first": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "mirror": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "all_five": [
+        "egg",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "012",
+      "reference": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "first": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "mirror": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "rotate_90": [
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "rotate_270": [
+        "noodles",
+        "protein",
+        "sauce"
+      ],
+      "all_five": [
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "013",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein"
+      ],
+      "first": [
+        "noodles",
+        "protein",
+        "vegetable"
+      ],
+      "mirror": [
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "noodles",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "noodles",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "all_five": [
+        "noodles",
+        "protein",
+        "rice",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "014",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "first": [
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "mirror": [
+        "egg",
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "egg",
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "protein",
+        "sauce",
+        "vegetable"
+      ],
+      "all_five": [
+        "egg",
+        "noodles",
+        "protein",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "015",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein",
+        "tofu"
+      ],
+      "first": [
+        "rice",
+        "vegetable"
+      ],
+      "mirror": [
+        "rice",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "all_five": [
+        "protein",
+        "rice",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "016",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein"
+      ],
+      "first": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "mirror": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "protein",
+        "rice",
+        "vegetable"
+      ],
+      "all_five": [
+        "protein",
+        "rice",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "017",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "first": [
+        "egg",
+        "rice",
+        "vegetable"
+      ],
+      "mirror": [
+        "egg",
+        "rice",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "egg",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "egg",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "egg",
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "all_five": [
+        "egg",
+        "rice",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "018",
+      "reference": [
+        "rice",
+        "vegetable",
+        "protein"
+      ],
+      "first": [
+        "rice",
+        "vegetable"
+      ],
+      "mirror": [
+        "rice",
+        "vegetable"
+      ],
+      "rotate_90": [
+        "rice",
+        "vegetable"
+      ],
+      "rotate_180": [
+        "rice",
+        "sauce",
+        "vegetable"
+      ],
+      "rotate_270": [
+        "rice",
+        "vegetable"
+      ],
+      "all_five": [
+        "rice",
+        "sauce",
+        "vegetable"
+      ]
+    },
+    {
+      "photo": "019",
+      "reference": [
+        "rice",
+        "egg",
+        "vegetable",
+        "protein",
+        "sauce"
+      ],
+      "first": [
+        "protein",
+        "sauce"
+      ],
+      "mirror": [
+        "protein",
+        "sauce"
+      ],
+      "rotate_90": [
+        "protein",
+        "sauce"
+      ],
+      "rotate_180": [
+        "protein",
+        "rice",
+        "sauce"
+      ],
+      "rotate_270": [
+        "protein",
+        "sauce"
+      ],
+      "all_five": [
+        "protein",
+        "rice",
+        "sauce"
+      ]
+    }
+  ]
+}

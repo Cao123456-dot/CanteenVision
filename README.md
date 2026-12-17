@@ -73,6 +73,7 @@ For personal photos, choose **Upload photo** or **Camera**. Accepted formats inc
 ```powershell
 .\.venv\Scripts\python.exe vision.py data/images/016.webp --overlay overlay.jpg
 .\.venv\Scripts\python.exe evaluate.py --out results
+.\.venv\Scripts\python.exe compare_views.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
@@ -82,6 +83,7 @@ The single-image command writes a mask overlay and prints the first-pass food li
 | --- | --- |
 | `results/metrics.json` | Precision, recall, micro-F1, exact matches, per-group counts, area sweep and CPU timings |
 | `results/predictions.csv` | Reference and predicted groups, review suggestions, inference times and unedited kcal for each meal |
+| `results/views.json` | Predictions and scores for the upright image, mirror, rotations and five-view union |
 | `results/*.jpg` | Original/mask pairs and previews of possible omissions |
 
 The app's **Evaluation** page reads [the saved metrics](report/figures/metrics.json). To replace these with a local run, use `.\.venv\Scripts\python.exe evaluate.py --out report/figures` and reload the page.
@@ -111,6 +113,21 @@ The highest-scoring detection hit a reference group in 8 of 9 meals. The blueber
 Median CPU inference took 63.39 ms for one pass and 125.97 ms for two. Timings exclude decoding, masking and browser rendering. The rotation was selected on this small collection, so the comparison is exploratory.
 
 **What these numbers mean.** F1 measures image-level food recognition. The photos lack weighed servings and energy references. A single view cannot reveal food depth or all cooking oil. To evaluate calories separately, copy [the measurement template](data/measured.example.csv) to `data/measured.csv` and fill only independently measured values. Run `.\.venv\Scripts\python.exe evaluate.py --out results --truth data/measured.csv` for MAE and MAPE.
+
+### Why rotate by 180°?
+
+We reran the same model after mirroring the photo or turning it in 90° increments. Each two-view rule keeps the original prediction and adds all new groups from the second image. [The comparison script](compare_views.py) reproduces [these results](report/figures/views.json).
+
+| Views | Correct groups | False positives | Micro-F1 |
+| --- | ---: | ---: | ---: |
+| Original only | 24 | 2 | 77.4% |
+| Original plus horizontal mirror | 25 | 4 | 76.9% |
+| Original plus 90° | 27 | 4 | 80.6% |
+| Original plus 180° | 29 | 4 | **84.1%** |
+| Original plus 270° | 26 | 3 | 80.0% |
+| All five views | 29 | 6 | 81.7% |
+
+On this sample, the half-turn found as many correct groups as combining five views and made two fewer errors. The [four-page report](docs/CanteenVision.pdf) also gives a breakdown by meal, an analysis of missed ingredients and instructions for running the local app.
 
 ## 5. Code, report and team
 

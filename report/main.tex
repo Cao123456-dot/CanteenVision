@@ -13,7 +13,7 @@
 \maketitle
 \begin{abstract}
 A canteen meal can contain several partly hidden foods. CanteenVision uses a pretrained instance segmentation model to identify visible ingredients and suggest editable portions. A second pass on a rotated photo presents additional candidates for review. On nine meals with 36 image-level food-group labels, the initial predictions reached 77.4\% micro-F1. Including all review candidates raised recall from 66.7\% to 80.6\% and F1 to 84.1\%. The second pass recovered five groups and added two false positives. The meals had no measured energy values, so we could evaluate recognition only.
-\par\teamrepo
+\par\textbf{Public project repository}\par\teamrepo
 \end{abstract}
 \begin{IEEEkeywords}
 Food recognition, instance segmentation, test-time augmentation, portion estimation.
@@ -24,8 +24,11 @@ How much does a missed ingredient change a meal estimate? In one bibimbap photo,
 
 We investigate whether a second view of the same photo can recover missing ingredients at a manageable computational cost. We combine area-filtered masks with a rotation check and show the proposed additions separately. On nine canteen meals, the two passes together found 29 of 36 labeled food groups. Users can inspect the regions, verify additions and correct the portions before saving a meal.
 
+\subsection{Project access}
+The link in the abstract opens the code, nine meal photos, results and a \href{https://github.com/Cao123456-dot/CanteenVision/blob/main/docs/CanteenVision_Demo.mp4}{\underline{33-second demonstration}}. A reader can inspect these materials without signing in. To analyze a new photo, run the application locally as described in Section~\ref{sec:reproduce}.
+
 \section{Related Work}
-FoodSeg103 provides pixel-level ingredient masks and illustrates the difficulty of separating overlapping foods~\cite{foodseg}. We use a public YOLOv8n segmentation checkpoint distributed under the FoodSeg103 name~\cite{model,yolo}. Our method groups its ingredient labels, resolves overlaps and tests for missed foods after rotation. Nutrition5k includes measured food masses and nutrients, multiple views and depth information~\cite{nutrition5k}. A single RGB photo lacks this physical scale. Our interface therefore exposes every mass estimate and accepts a user-supplied total food weight.
+FoodSeg103 provides pixel-level ingredient masks and illustrates the difficulty of separating overlapping foods~\cite{foodseg}. We use a public YOLOv8n segmentation checkpoint distributed under the FoodSeg103 name~\cite{model,yolo}. Our method groups its ingredient labels, resolves overlaps and tests for missed foods after rotation. Nutrition5k includes measured food masses and nutrients, multiple views and depth information~\cite{nutrition5k}. A single RGB photo lacks this physical scale. We display each estimate and allow users to enter the net weight of the meal.
 
 \section{Technical Solution}
 \subsection{Finding visible foods}
@@ -46,13 +49,13 @@ For food $i$, let $A_i$ be visible pixel area, $d_i$ a relative density factor a
 \begin{equation}
 \hat m_i=\min\!\left(1.6p_i,\ \frac{1}{2}\left[p_i+\frac{W d_i A_i}{\sum_j d_j A_j}\right]\right).
 \end{equation}
-These constants are design assumptions. The cap limits the influence of a large projected region. If the user knows the net food weight $M$, the app rescales the current masses in proportion to their shares. It distributes any remaining whole grams to entries with the largest fractional remainders.
+These constants are design assumptions. For example, rice has a prior of 160~g and a density factor of 1.15, while cooked vegetables have a prior of 80~g and a factor of 0.62. Two regions of equal size therefore need not receive the same mass. The cap limits the influence of a large projected region. If the user knows the net food weight $M$, the app rescales the current masses in proportion to their shares. It distributes any remaining whole grams to entries with the largest fractional remainders.
 
 For a final serving of $m_i$ grams with energy density $e_i$ in kcal per 100~g, the meal estimate is
 \begin{equation}
 \hat E=\sum_i m_i e_i/100.
 \end{equation}
-We use the same calculation for protein, fat and carbohydrates. The table includes cooked rice and fried egg from FoodData Central~\cite{usda}, plus representative values for mixed foods. Users can add oil or correct a category. The browser saves only the selected foods, quantities, date and meal type. It computes daily totals before rounding and supports CSV export.
+We use the same calculation for protein, fat and carbohydrates. The table includes cooked rice and fried egg from FoodData Central~\cite{usda}, plus representative values for mixed foods. Users can add oil or correct a category. The 380~g reference is a starting point. The cap and the average with typical servings allow the final sum to differ from 380~g. The browser saves only the selected foods, quantities, date and meal type. It computes daily totals before rounding and supports CSV export.
 
 \section{Experiments}
 \subsection{Data and protocol}
@@ -84,12 +87,42 @@ With review candidates & 87.9\% & 80.6\% & 84.1\% & 2/9 \\
 
 We compared the top supported detection, all nonempty masks, area-filtered masks and the union $G_0\cup C$. The union counts every suggestion, including incorrect ones, before any user decisions. Micro-precision, recall and F1 pool the seven groups over all photos. Exact match requires equality of the two label sets for a meal. We also checked how often the highest-scoring detection matched any reference group.
 
+Let $T$, $F$ and $N$ denote the total true positives, false positives and false negatives over all meal--group pairs. A group can contribute at most once per photo, even if the model returns several regions for it. We calculate
+\begin{equation}
+P=\frac{T}{T+F},\quad R=\frac{T}{T+N},\quad
+F_1=\frac{2T}{2T+F+N}.
+\end{equation}
+For example, the review rule gives $T=29$, $F=4$ and $N=7$. Its micro-F1 is $58/69$, or 84.1\%.
+
 We timed ONNX Runtime inference after one warm-up on an Intel Core i7-14700HX with three intra-op threads. For the two-pass method we summed both inference times per meal. These measurements exclude decoding, mask reconstruction and browser rendering.
 
 \subsection{Recognition and latency}
 The top prediction matched a labeled group in eight of nine photos. The remaining prediction, blueberry in meal 011, was outside our seven groups and contributed no in-scope prediction. This explains the 100\% precision alongside low recall in Table~\ref{tab:main}.
 
 The area filter removed two false positives and one correct group. At minimum areas of 0, 0.4, 0.8, 1.2 and 1.6\%, F1 was 76.9, 76.2, 77.4, 77.4 and 77.4\%, respectively. The rotation check raised the number of correct predictions from 24 to 29, with four false positives overall. Median inference time rose from 63.39~ms for one pass to 125.97~ms for two.
+
+\subsection{Why a half-turn?}
+We compared the upright image with a horizontal reflection and rotations of $90^\circ$, $180^\circ$ and $270^\circ$. For each pair, we took the union of the two predicted group sets after identical filtering. This isolates the effect of the extra view. Table~\ref{tab:views} also reports the result of combining all five views.
+
+\begin{table}[!t]
+\centering
+\caption{Effect of additional views on the same nine meals.}
+\begin{tabular}{lrrrr}
+\toprule
+Views & TP & FP & Recall & F1 \\
+\midrule
+Upright only & 24 & 2 & 66.7\% & 77.4\% \\
+Upright + mirror & 25 & 4 & 69.4\% & 76.9\% \\
+Upright + $90^\circ$ & 27 & 4 & 75.0\% & 80.6\% \\
+Upright + $180^\circ$ & 29 & 4 & 80.6\% & 84.1\% \\
+Upright + $270^\circ$ & 26 & 3 & 72.2\% & 80.0\% \\
+All five views & 29 & 6 & 80.6\% & 81.7\% \\
+\bottomrule
+\end{tabular}
+\label{tab:views}
+\end{table}
+
+The half-turn recovered the same 29 positive labels as all five views with two fewer false positives. A mirror image added only one correct group and two errors. We retained the half-turn because it offered the strongest precision--recall balance among the tested views with only one extra model call.
 
 \subsection{Which groups benefited?}
 Table~\ref{tab:groups} separates the correct and extra predictions for each group. The second pass recovered rice twice, and egg, protein foods and sauce once each. Both extra predictions were sauce. The first pass found five of eight rice servings. With review, seven were visible to the user. In contrast, neither pass found the single labeled tofu serving. The small counts for noodles and tofu make their individual results especially sensitive to a single meal.
@@ -117,6 +150,32 @@ Total & 36 & 24 & 2 & 29 & 4 \\
 \label{tab:groups}
 \end{table}
 
+\subsection{Meal-level error analysis}
+Table~\ref{tab:meals} shows why an increase in recall did not improve exact matches. Both 012 and 016 were already complete. Five other meals each gained one correct group. Every one of those five retained at least one error, and 018 acquired an extra sauce label without recovering the beef.
+
+\begin{table}[!t]
+\centering
+\caption{Results before manual edits. Correct is the number of matched groups before and after adding all candidates. Extra counts erroneous predictions after review. Energy is the initial estimate.}
+\begin{tabular}{clcrr}
+\toprule
+ID & Meal & Correct & Extra & kcal \\
+\midrule
+011 & Beans and rice & $4\to4$ of 4 & 1 & 524 \\
+012 & Cutlet pasta & $3\to3$ of 3 & 0 & 560 \\
+013 & Beef and greens & $2\to3$ of 4 & 2 & 504 \\
+014 & Bibimbap & $3\to4$ of 5 & 0 & 464 \\
+015 & Braised pork rice & $2\to3$ of 4 & 0 & 199 \\
+016 & Pepper beef & $3\to3$ of 3 & 0 & 564 \\
+017 & Egg and rice & $3\to4$ of 5 & 0 & 316 \\
+018 & Cilantro beef & $2\to2$ of 3 & 1 & 299 \\
+019 & Fried chicken & $2\to3$ of 5 & 0 & 324 \\
+\bottomrule
+\end{tabular}
+\label{tab:meals}
+\end{table}
+
+Meal 011 demonstrates a limitation of coarse evaluation. A poultry prediction can match the broad protein label even if the meat type is wrong. The application exposes the original label because a different choice of meat changes the energy per 100~g. In meal 015 the first pass missed both the meat and tofu, leaving only rice and vegetables in the initial 199~kcal estimate.
+
 \subsection{What the user sees}
 Fig.~\ref{fig:cases} contrasts two outcomes. The first pass finds all three groups in meal 016 and displays 564~kcal. For meal 014, the initial estimate is 464~kcal. Accepting the suggested egg changes that value to 562~kcal. Rice remains missing. In meal 018 the rotation check proposes sauce absent from the visual labels. Fig.~\ref{fig:review} shows both proposed regions in the same form seen by the user.
 
@@ -140,11 +199,39 @@ For a numerical check, we changed the rice in meal 011 from 142~g to 100~g. At 1
 \label{fig:app}
 \end{figure}
 
-\ifdefined\classdraft\newpage\fi
+\newpage
+\subsection{Reproducing the application and experiments}
+\label{sec:reproduce}
+\textbf{Public source and examples.} Open the following GitHub address and choose \emph{Code} and then \emph{Download ZIP}. The repository includes the nine food images, a CSV label manifest, per-meal predictions and the model verification script.
+\par\noindent\teamrepo
+
+\textbf{Local application.} On Windows with Python 3.12, extract the archive and run \texttt{start-windows.cmd}. The first launch installs the pinned packages, retrieves the ONNX model from the publisher and verifies its SHA-256 digest. After startup, the browser connects to the following address on the same computer.
+\par\noindent\url{http://127.0.0.1:8501/}
+
+The first screen opens in Chinese. Choose \emph{English} and select a sample. \emph{Masks} displays the first-pass regions, while \emph{Details} lists model labels, confidence scores and image area. The \emph{Evaluation} tab compares predictions with visual labels. Click a meal in that table to rerun recognition.
+
+\textbf{Reproducing the tables.} From the project directory with the Python environment active, run the following commands.
+\begin{verbatim}
+python setup_model.py
+python evaluate.py --out results
+python compare_views.py
+python -m unittest discover -s tests -v
+\end{verbatim}
+The first evaluation writes \texttt{metrics.json}, \texttt{predictions.csv} and visual comparisons to the results directory. The view comparison writes \texttt{views.json}. Use the published label counts for checking reproducibility because model-call times vary with CPU load.
 \section{Discussion}
 Adding rotation improved recall but left the number of completely correct meals at two. Meal 013 illustrates why. The first pass labeled a region as pasta. Rotation recovered rice, but keeping both labels would count two starches and overstate the meal. The review interface lets the user change the original label or reject the new candidate. A future version could flag conflicting labels when the corresponding masks overlap substantially.
 
 We explored flips and rotations on this same small collection when selecting the second view. The reported gains are exploratory and may change on new meals. Image-level labels cannot measure pixel accuracy. Even correct masks leave depth, preparation and oil content unknown. A useful next test would pair independent photos with weighed ingredients and recipes to measure calorie error directly.
+
+\subsection{Separating recognition from calorie error}
+A 10~g portion error changes the estimate for cooked rice by 13~kcal, for fried egg by 19.6~kcal and for cooking oil by 88.4~kcal under the current lookup table. A small amount of hidden oil can therefore matter more than a much larger region of rice. Better masks alone cannot address this uncertainty.
+
+For a future weighed subset, let $E_k$ be an independent energy reference for meal $k$ and let $\hat E_k$ be the unedited estimate. For $n$ measured meals we would report the mean absolute error in kcal and the percentage error
+\begin{equation}
+\mathrm{MAPE}=\frac{100}{n}\sum_{k=1}^{n}
+\frac{|\hat E_k-E_k|}{E_k}.
+\end{equation}
+The evaluator accepts a separate CSV of positive reference values and ignores blank entries. None of the nine photos has such a reference, so we report no numerical calorie error.
 
 \section{Conclusion}
 CanteenVision links visible food regions to an editable nutritional estimate. The rotation check recovered five missed groups and introduced two false positives. Showing these candidates separately gives users a way to correct omissions before logging a meal.

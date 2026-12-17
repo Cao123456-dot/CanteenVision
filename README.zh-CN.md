@@ -35,11 +35,12 @@ py -3.12 -m venv .venv
 2. 选择石锅拌饭，打开复查建议。确认补上 50 克鸡蛋后，估算由 464 变为 562 千卡。米饭仍需人工补充。为复核示例数字，可先只补鸡蛋，保存到同一天。
 3. 打开饮食记录，这两餐合计 1,032 千卡。可查看七天趋势或导出全部明细。记录只保存在当前浏览器对应地址下，上传的照片不写入饮食记录。
 
-在项目根目录运行以下命令，依次执行单图推理、全套实验和自动测试。
+在项目根目录运行以下命令，依次执行单图推理、四组主实验、不同旋转角度对比和自动测试。
 
 ```powershell
 .\.venv\Scripts\python.exe vision.py data/images/016.webp --overlay overlay.jpg
 .\.venv\Scripts\python.exe evaluate.py --out results
+.\.venv\Scripts\python.exe compare_views.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
@@ -57,5 +58,7 @@ py -3.12 -m venv .venv
 最高分方法命中 8/9 张图片。图 011 的最高分标签为蓝莓，超出七类评价范围，未计入精确率分母。旋转复查新增 5 个正确类别，也多报了 2 次酱汁。最后一行计入所有复查候选，实际使用时需要自己核对。
 
 **指标反映食物类别识别表现。** 测试集只有 9 张照片，旋转方式也在这组照片上探索过。照片没有实测热量，不能据此计算热量误差。若另有独立测量值，可参照[测量模板](data/measured.example.csv)填写 `data/measured.csv`，执行 `.\.venv\Scripts\python.exe evaluate.py --out results --truth data/measured.csv` 计算热量绝对误差与相对误差。
+
+**为什么选 180°？** [视图对照实验](report/figures/views.json)比较了原图、水平翻转和三种旋转角度。在这 9 张图上，原图加 180° 复查和五种视图全部合并都找对了 29 个类别，前者只产生 4 个误报，后者有 6 个。执行 [compare_views.py](compare_views.py) 可复现该结果。
 
 更多算法细节、组内分工与参考文献见 [英文项目页](README.md)和[报告源文件](report/main.tex)。
