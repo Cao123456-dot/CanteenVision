@@ -22,6 +22,20 @@ def predict(photo):
     return coarse(group_masks(photo, detections))
 
 
+def check_selection(rows):
+    """Check whether any single meal drives the view choice at a two-pass budget."""
+    candidates = ("first", *VIEWS)
+    folds = []
+    for i, held in enumerate(rows):
+        remaining = rows[:i] + rows[i + 1:]
+        scores = {key: metrics(remaining, key)["f1"] for key in candidates}
+        # Deterministic ties favor the first entry, starting with no extra inference.
+        best = max(candidates, key=scores.get)
+        folds.append({"photo": held["photo"], "selection_f1": scores, "view": best,
+                      "prediction": held[best], "reference": held["reference"]})
+    return {"folds": folds, "pooled": metrics(folds, "prediction")}
+
+
 def run(path):
     rows = []
     with (ROOT / "data/labels.csv").open(encoding="utf-8", newline="") as labels:
@@ -41,8 +55,11 @@ def run(path):
 
     scores = {key: metrics(rows, key) for key in ("first", *VIEWS, "all_five")}
     path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(json.dumps({"metrics": scores, "meals": rows}, indent=2),
+    selection = check_selection(rows)
+    path.write_text(json.dumps({"metrics": scores, "meals": rows,
+                                "leave_one_out": selection}, indent=2),
                     encoding="utf-8")
+    print("Leave-one-out choices:", ", ".join(f["view"] for f in selection["folds"]))
     for name, m in scores.items():
         print(f"{name:14} TP={m['tp']:2} FP={m['fp']:2} FN={m['fn']:2} "
               f"P={m['precision']:.1%} R={m['recall']:.1%} F1={m['f1']:.1%}")

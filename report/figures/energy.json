@@ -1,0 +1,51 @@
+{
+  "train": 256,
+  "test": 128,
+  "covered": 123,
+  "reference_mean_kcal": 266.76,
+  "reference_median_grams": 189.5,
+  "all_kcal": {
+    "train_median": {
+      "mae": 172.75,
+      "median_ae": 153.62,
+      "bias": -46.59
+    },
+    "app": {
+      "mae": 142.75,
+      "median_ae": 85.76,
+      "bias": -30.94
+    },
+    "area": {
+      "mae": 131.45,
+      "median_ae": 102.13,
+      "bias": -8.98
+    },
+    "group_areas": {
+      "mae": 119.48,
+      "median_ae": 102.06,
+      "bias": -9.17
+    }
+  },
+  "covered_only_kcal": {
+    "train_median": {
+      "mae": 176.41,
+      "median_ae": 162.53,
+      "bias": -51.84
+    },
+    "app": {
+      "mae": 142.96,
+      "median_ae": 84.59,
+      "bias": -26.61
+    },
+    "area": {
+      "mae": 135.26,
+      "median_ae": 110.8,
+      "bias": -8.67
+    },
+    "group_areas": {
+      "mae": 122.8,
+      "median_ae": 105.06,
+      "bias": -8.9
+    }
+  }
+}

@@ -96,7 +96,6 @@ class Service(unittest.TestCase):
     def test_model_digest(self):
         self.assertEqual(sha256(MODEL), SHA256)
 
-    @unittest.skipUnless((IMAGES / "014.webp").exists(), "Requires the class photo bundle")
     def test_same_pixels_same_prediction(self):
         a = self.client.post("/api/analyze", data={"sample": "014"}).get_json()
         b = self.client.post("/api/analyze", data={"photo": (
@@ -106,9 +105,9 @@ class Service(unittest.TestCase):
         self.assertIn("egg", {it["id"] for it in b["suggestions"]})
         self.assertNotIn("egg", {it["id"] for it in b["items"]})
 
-    @unittest.skipUnless((IMAGES / "011.webp").exists(), "Requires the class photo bundle")
     def test_all_meals(self):
         reference = json.loads((ROOT / "report/figures/metrics.json").read_text())
+        self.assertEqual([r["photo"] for r in reference["results"]], [f"{n:03d}" for n in range(11, 20)])
         rows = []
         for case in reference["results"]:
             res = self.client.post("/api/analyze", data={"sample": case["photo"]})

@@ -63,7 +63,12 @@ def sample_image(sample):
 def experiment():
     if not REPORT.is_file():
         return jsonify(error="experiment"), 404
-    return jsonify(json.loads(REPORT.read_text(encoding="utf-8")))
+    # Keep the two populations separate. The overhead benchmark never adjusts a user's meal.
+    results = json.loads(REPORT.read_text(encoding="utf-8"))
+    external = REPORT.with_name("energy.json")
+    if external.is_file():
+        results["overhead"] = json.loads(external.read_text(encoding="utf-8"))
+    return jsonify(results)
 
 
 @app.errorhandler(413)

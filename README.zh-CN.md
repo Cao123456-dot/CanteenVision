@@ -27,6 +27,8 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe app.py --open
 ```
 
+小组另用 256 张固定俯拍照片训练了两种热量回归模型。[训练参数](models/overhead_ridge.json)随仓库提供，包含模型系数、截距、特征顺序和标准化参数。数据来源、样本选择与标注规则见[实验说明](data/README.md)。
+
 ## 三、测试准备与复现
 
 仓库已附上 [9 张示例餐食](data/images) 和 [36 个图像级正标签](data/labels.csv)。也可以使用自己的照片，文件上限为 20 MiB、2400 万像素。支持 JPEG、PNG、WebP、HEIC 和 AVIF。
@@ -60,5 +62,28 @@ py -3.12 -m venv .venv
 **指标反映食物类别识别表现。** 测试集只有 9 张照片，旋转方式也在这组照片上探索过。照片没有实测热量，不能据此计算热量误差。若另有独立测量值，可参照[测量模板](data/measured.example.csv)填写 `data/measured.csv`，执行 `.\.venv\Scripts\python.exe evaluate.py --out results --truth data/measured.csv` 计算热量绝对误差与相对误差。
 
 **为什么选 180°？** [视图对照实验](report/figures/views.json)比较了原图、水平翻转和三种旋转角度。在这 9 张图上，原图加 180° 复查和五种视图全部合并都找对了 29 个类别，前者只产生 4 个误报，后者有 6 个。执行 [compare_views.py](compare_views.py) 可复现该结果。
+
+逐张留出一餐，每次用其余八餐挑选最多运行两次模型的识别方案，九轮均选择原图加 180°。这项检查说明在本组照片内，角度选择不受某一张图左右。
+
+### 独立热量实验
+
+我们另用 [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) 的官方训练集和测试集，按照片编号的哈希值分别抽取 256 张和 128 张图。预测只使用俯拍彩色图像。所有测试样本都参与评价，包括 5 张没有检出食物的照片。
+
+| 方法 | 平均绝对误差（千卡） | 绝对误差中位数（千卡） |
+| --- | ---: | ---: |
+| 训练集热量中位数 | 172.75 | 153.62 |
+| 应用初始估算 | 142.75 | **85.76** |
+| 食物总面积回归 | 131.45 | 102.13 |
+| 各类别面积回归 | **119.48** | 102.06 |
+
+分类面积回归的平均绝对误差比应用初始估算低 16.3%，但绝对误差中位数更高。固定相机和手机随手拍的成像比例不同，日常应用保留可编辑份量。外部数据的结果不能当成九张食堂照片的热量误差。可查看[逐餐预测](report/figures/energy.csv)、[按重量分组的偏差](report/figures/energy_by_mass.csv)和[结果图](report/figures/energy.png)。
+
+在项目目录运行以下命令。前两条使用仓库内的特征表，依次验证已训练参数、重新拟合并测试。第三条会从原始数据源下载约 157 MB 的照片和标注，校验后重新运行图像识别、训练与测试，需先准备好 ONNX 模型。
+
+```powershell
+.\.venv\Scripts\python.exe nutrition5k.py
+.\.venv\Scripts\python.exe nutrition5k.py --fit
+.\.venv\Scripts\python.exe nutrition5k.py --extract --fit
+```
 
 更多算法细节、组内分工与参考文献见 [英文项目页](README.md)和[报告源文件](report/main.tex)。

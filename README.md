@@ -49,6 +49,10 @@ We use the published **YOLOv8n-seg FoodSeg103** ONNX checkpoint by [magnusdtd](h
 | File size | 14,707,923 bytes |
 | SHA-256 | `d81ba2e44c45cead8c20581f2185928fa1a33fbf0e8643fbce4bdf476df201c5` |
 
+### Trained parameters from this project
+
+We fitted two fixed-camera energy regressions on 256 overhead photos from [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k). The [learned coefficients](models/overhead_ridge.json) include centering, scaling, feature order and intercepts. The first model uses total mask area. The second keeps separate areas for each category. The browser uses the editable portion rule for handheld photos. See [data and evaluation protocol](data/README.md) for provenance, split selection and limitations.
+
 ## 3. Preparation for testing
 
 The [nine meal photos](data/images) and their [visual labels](data/labels.csv) are included. No dataset preparation or training is needed. Run the following commands from the repository root after setup.
@@ -87,6 +91,23 @@ The single-image command writes a mask overlay and prints the first-pass food li
 | `results/*.jpg` | Original/mask pairs and previews of possible omissions |
 
 The app's **Evaluation** page reads [the saved metrics](report/figures/metrics.json). To replace these with a local run, use `.\.venv\Scripts\python.exe evaluate.py --out report/figures` and reload the page.
+
+### Reproduce the energy experiment
+
+With dependencies installed, the first two commands use the [included feature table](data/nutrition5k_features.csv) and need no image download. The first tests our stored parameters. The second fits them again on the training rows and evaluates on the same held-out test IDs.
+
+```powershell
+.\.venv\Scripts\python.exe nutrition5k.py
+.\.venv\Scripts\python.exe nutrition5k.py --fit
+```
+
+For a complete run from RGB images, first run `setup_model.py`, then use the command below. It fetches 384 PNGs and metadata from the original Google bucket (about 157 MB). A rerun reuses the cache. It compares image digests, reference values and dish IDs against the published manifest.
+
+```powershell
+.\.venv\Scripts\python.exe nutrition5k.py --extract --fit
+```
+
+The output folder `results/` contains `energy.json`, `energy.csv` and `energy_by_mass.csv`. Fitting also writes `overhead_ridge.json` there. To apply the published model to one fixed-camera image, use `python nutrition5k.py --image path/to/rgb.png` in the active environment. For the optional paper chart, install `matplotlib==3.11.2` and run `python report/plot_energy.py` after evaluation. This writes `results/energy.png`.
 
 ## 4. Method and results
 
@@ -127,7 +148,22 @@ We reran the same model after mirroring the photo or turning it in 90° incremen
 | Original plus 270° | 26 | 3 | 80.0% |
 | All five views | 29 | 6 | 81.7% |
 
-On this sample, the half-turn found as many correct groups as combining five views and made two fewer errors. The [four-page report](docs/CanteenVision.pdf) also gives a breakdown by meal, an analysis of missed ingredients and instructions for running the local app.
+The half-turn found as many correct groups as combining five views and made two fewer errors. With each meal left out in turn, the other eight meals selected 180° in all nine trials among rules using at most two passes. This tests sensitivity to individual photos within a small pilot.
+
+### How large is the calorie error?
+
+The [five-page report](docs/CanteenVision.pdf) evaluates the unedited rule and three alternatives on **128 Nutrition5k test dishes** with reference energy. All methods use the same test split. No reference mass or ingredient list enters prediction. Five images had no surviving masks. We kept these in the test and scored the unedited rule as zero for those dishes.
+
+| Estimator | Mean absolute error (kcal) | Median absolute error (kcal) | Mean signed error (kcal) |
+| --- | ---: | ---: | ---: |
+| Training median | 172.75 | 153.62 | −46.59 |
+| Editable rule before corrections | 142.75 | **85.76** | −30.94 |
+| Regression on total area | 131.45 | 102.13 | −8.98 |
+| Regression on category areas | **119.48** | 102.06 | −9.17 |
+
+![Reference versus predicted calories for all 128 test dishes, showing underestimation for high-energy meals](report/figures/energy.png)
+
+The category model reduced mean absolute error by **16.3%** compared with the unedited rule. The editable rule had the lower median error. Both missed some high-energy foods. The reference for `dish_1563478751` includes beef and pasta. The model saw only vegetables and poultry, and both estimators returned less than 210 kcal for a 950 kcal dish. View [all test predictions](report/figures/energy.csv), [errors by dish mass](report/figures/energy_by_mass.csv) and [full metrics](report/figures/energy.json). These fixed-camera results cannot establish calorie accuracy for the nine phone photos.
 
 ## 5. Code, report and team
 
@@ -136,6 +172,8 @@ On this sample, the half-turn found as many correct groups as combining five vie
 | [app.py](app.py) | Local HTTP service, upload validation, sample and evaluation endpoints |
 | [vision.py](vision.py) | Model inference, segmentation, overlap removal and portion estimates |
 | [static](static) | Chinese and English interface, weight calibration, diary and CSV export |
+| [nutrition5k.py](nutrition5k.py) | Overhead feature extraction, model fitting, testing and per-dish predictions |
+| [compare_views.py](compare_views.py) | Rotation comparison and leave-one-meal-out selection check |
 | [evaluate.py](evaluate.py) | Reproduction of the four rules and optional energy-error calculations |
 | [tests](tests) | Inference, image decoding, mask logic, portions and browser workflows |
 | [report/main.tex](report/main.tex) | IEEEtran paper source. Run `tectonic main.tex` inside `report` to rebuild the [PDF](docs/CanteenVision.pdf). |
@@ -150,6 +188,6 @@ For optional frontend tests, use Node.js 22 or later and run `node tests/nutriti
 
 ### References
 
-[FoodSeg103 paper](https://arxiv.org/abs/2105.05409) · [YOLOv8](https://docs.ultralytics.com/models/yolov8/) · [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) · [USDA FoodData Central](https://fdc.nal.usda.gov/)
+[Test-time augmentation](https://arxiv.org/abs/2011.11156) · [FoodSeg103 paper](https://arxiv.org/abs/2105.05409) · [YOLOv8](https://docs.ultralytics.com/models/yolov8/) · [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) · [USDA FoodData Central](https://fdc.nal.usda.gov/)
 
 The nutrition table uses USDA records 169757 and 173423 for cooked rice and fried egg. Mixed-food values are approximate. See [model notes](models/NOTICE.md) for upstream licensing statements.

@@ -162,7 +162,15 @@ th:first-child,td:first-child{text-align:left}
 .protocol{background:var(--deep);color:#fff}
 .protocol p{color:#d9ebe1}
 .protocol b{display:block;margin-top:16px;color:#c8ee94}
-.comparison{margin-top:24px}
+.comparison,.energyBench{margin-top:24px}
+.energyBench td{font-variant-numeric:tabular-nums}
+.errorBar{display:inline-block;width:min(20vw,255px);margin-right:16px;vertical-align:middle;background:#ecf2ed;border-radius:3px}
+.errorBar i{display:block;height:8px;border-radius:3px;background:#407965}
+@media(max-width:690px){
+ .errorBar{display:none}
+ .energyBench th,.energyBench td{padding:10px 4px;overflow-wrap:anywhere}
+ .energyBench table{table-layout:fixed;font-size:13px}
+}
 .comparison button{display:grid;grid-template-columns:56px .85fr 1.4fr 1.4fr 75px 19px;gap:16px;width:100%;border-top:1px solid var(--line);font-size:14px;align-items:center;text-align:left;padding:13px 0;line-height:1.55}
 .comparison button:first-of-type{margin-top:17px}
 .comparison button:hover{background:#f5f9f6}

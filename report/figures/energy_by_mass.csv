@@ -1,0 +1,4 @@
+mass_band,count,train_median_bias_kcal,app_bias_kcal,area_bias_kcal,group_areas_bias_kcal
+under_150g,53,128.16,57.07,106.85,85.37
+150_to_under_300g,44,-82.53,-13.62,-31.6,-33.7
+at_least_300g,31,-294.33,-206.01,-174.92,-135.99

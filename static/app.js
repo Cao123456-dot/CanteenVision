@@ -41,6 +41,7 @@ function toast(key, view=false) {
   noticeTimer = setTimeout(()=>$("toast").hidden=true, 3100);
 }
 function language() {
+  $("toast").hidden = true;
   document.documentElement.lang = lang ? "en" : "zh-CN";
   document.title = "CanteenVision · "+t("scan");
   all("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
@@ -57,6 +58,7 @@ $("language").onclick = () => {
   renderScan(); navigate();
 };
 function navigate() {
+  $("toast").hidden = true;
   page = location.hash.slice(1);
   if (!["scan","log","lab"].includes(page)) page = "scan";
   for (const el of all("main>section")) el.hidden = el.id !== page;
@@ -397,6 +399,23 @@ addEventListener("storage",e=>{
   catch{storageError=true;error("localFail");}
 });
 
+function energyTable(bench) {
+  if (!bench) return "";
+  const summary = [["trainCount",bench.train],["testCount",bench.test],["maskCount",bench.covered]]
+    .map(([key,n])=>t(key)+" "+n).join(" · ");
+  const methods = [["train_median","energyBase"],["app","energyApp"],
+                   ["area","energyArea"],["group_areas","energyGroups"]];
+  const ceiling = Math.max(1,...methods.map(([key])=>bench.all_kcal[key].mae));
+  const rows = methods.map(([key,name])=>{
+    const m = bench.all_kcal[key];
+    return `<tr><td>${t(name)}</td><td><span class="errorBar" aria-hidden="true"><i style="width:${percent(m.mae/ceiling)}"></i></span>${m.mae.toFixed(2)}</td><td>${m.median_ae.toFixed(2)}</td></tr>`;
+  }).join("");
+  return `<section class="panel body energyBench" id="energyBench"><h2>${t("calorieBench")}</h2>
+    <p>${summary}</p><div class="tableWrap"><table><thead><tr>
+    <th>${t("energyRule")}</th><th>${t("meanAbs")}</th><th>${t("medAbs")}</th></tr></thead>
+    <tbody>${rows}</tbody></table></div><p>${t("energyExplain")}</p></section>`;
+}
+
 function renderLab() {
   const root=$("results");
   if (!report) {root.textContent=t("unavailable"); return;}
@@ -411,6 +430,7 @@ function renderLab() {
     </tr></thead><tbody>${values}</tbody></table></div><p>${t("extraInfo")}</p><p>${t("note1")}</p></div>
     <div class="panel body protocol"><h2>${t("protocol")}</h2><p>${t("labText")}</p>
     <b>${t("passes")}<br>${report.median_ms} / ${report.two_pass_ms} ms</b><p>${t("warning")}</p></div></div>
+    ${energyTable(report.overhead)}
     <div class="panel body comparison"><h2>${t("review")}</h2><p>${t("note2")}</p>
     ${report.results.map(r=>`<button data-run="${r.photo}" ${available.includes(r.photo)?"":"disabled"}>
      <img alt="" src="${available.includes(r.photo)?source(r.photo):"/static/logo.svg"}">

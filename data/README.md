@@ -1,0 +1,23 @@
+# Two evaluations, two different questions
+
+## Can the system find visible foods?
+
+The nine [canteen photographs](images) are paired with [visual descriptions](labels.csv). Each row describes one photo. Count a visible group once, even if it appears in multiple regions. The seven labels cover rice, noodles (including pasta), egg, vegetables, protein foods, tofu and sauce. Protein pools meat, poultry, fried meat and seafood. Egg and tofu have separate labels. A visible sauce cup can count, but hidden ingredients such as oil have no reference. The apparent bean curd in 015 is a visual judgment. These annotations have no independent adjudication, measured portions or pixel masks.
+
+The app can identify additional categories. The recognition experiment scores only the seven listed groups. For example, a blueberry in 011 counts as a miss for top-hit rate and contributes no predicted group to seven-class precision. The four rules use the same images. The last rule includes every second-pass candidate, even a false suggestion a user might reject. The application requires confirmation before changing the energy total.
+
+[View selection](../compare_views.py) compares the upright result, one mirror and three rotations. A separate diagnostic selects a rule by micro-F1 on eight meals and applies it to the omitted one. It repeats for all nine meals at the fixed 0.8% area threshold. Ties favor the first rule in the order given in the script. This measures sensitivity to individual meals. The collection is too small to establish performance on a new canteen.
+
+## How far are estimates from independent calorie references?
+
+Source data come from [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k), Quin Thames, Arjun Karpur, Wade Norris, Fangting Xia, Liviu Panait, Tobias Weyand and Jack Sim, CVPR 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [feature file](nutrition5k_features.csv) and [per-dish results](../report/figures/energy.csv) retain selected dish IDs, dish masses and calorie references. We added split labels, image hashes, mask areas and estimates. The RGB files remain with the source dataset.
+
+1. Read the official `depth_train_ids.txt` and `depth_test_ids.txt` and join the two cafeteria metadata files by dish ID. Use records with positive total mass and calories. The two lists contain 2,757 and 506 eligible IDs.
+2. Sort IDs in each split by the SHA-256 digest of the ASCII dish ID without a newline. Take the first 256 training and 128 test IDs. This rule uses no predicted values. Check that neither IDs nor PNG hashes overlap across splits.
+3. Run the same first pass used by the app on each overhead `rgb.png`. Do not use depth, ingredients, reference mass, manual edits or review suggestions. For every nutrition category, store its fraction of image pixels after overlap removal, rounded to four decimals. Oil is manual only and always zero. `app_kcal` is the unedited total before whole-kcal display rounding. Empty predictions are recorded as zero for the default rule. All test rows count in the main score.
+4. Compare the training-set median, the unedited app, a ridge model with total mask area, and a ridge model with separate category areas. Only training rows determine feature means, population standard deviations, the intercept and coefficients. Constant columns have scale 1. The penalty on the sum of squared coefficients is 10 in both fits. Clip predicted energy below zero. With no mask, each trained model predicts the value for a zero area vector.
+5. Score the 128 test rows in kcal. Report mean absolute error (MAE), median absolute error and mean signed error (prediction minus reference). `covered_only_kcal` restricts a secondary analysis to rows where at least one mask survived. The main results retain all rows, including small portions and partial plates.
+
+The fixed-camera regression experiment relies on a stable image scale. Phone photos have different framing, so the browser keeps the editable rule. Neither the supervised test result nor the visual F1 is an estimate of the calorie error on the nine canteen photos.
+
+Run `python nutrition5k.py` to evaluate the stored parameters, `python nutrition5k.py --fit` to refit on the published training features, or `python nutrition5k.py --extract --fit` to download the sampled RGB images from the official Google Cloud bucket and regenerate the features first. The last option requires the ONNX checkpoint and internet access. It caches inputs under `results/nutrition5k-cache/` and verifies the IDs, SHA-256 digests and reference targets against the feature file. Generated outputs stay under `results/` by default.

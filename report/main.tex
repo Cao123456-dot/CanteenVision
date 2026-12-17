@@ -1,4 +1,11 @@
 \documentclass[lettersize,journal]{IEEEtran}
+% Use complete Unicode font families when compiling the template with Tectonic or XeLaTeX.
+\usepackage{iftex}
+\ifXeTeX
+  \renewcommand{\rmdefault}{lmr}
+  \renewcommand{\sfdefault}{lmss}
+  \renewcommand{\ttdefault}{lmtt}
+\fi
 \usepackage{amsmath,amsfonts,graphicx,cite,booktabs,url}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
@@ -12,7 +19,7 @@
 \IEEEpubid{Macau University of Science and Technology, CS460 / EIE460 / SE460}
 \maketitle
 \begin{abstract}
-A canteen meal can contain several partly hidden foods. CanteenVision uses a pretrained instance segmentation model to identify visible ingredients and suggest editable portions. A second pass on a rotated photo presents additional candidates for review. On nine meals with 36 image-level food-group labels, the initial predictions reached 77.4\% micro-F1. Including all review candidates raised recall from 66.7\% to 80.6\% and F1 to 84.1\%. The second pass recovered five groups and added two false positives. The meals had no measured energy values, so we could evaluate recognition only.
+A single meal photo can hide an ingredient or make a small portion look large. CanteenVision uses a pretrained instance segmenter to suggest editable portions. A second pass on the rotated image highlights possible omissions for user review. On nine canteen photos with 36 food-group labels, including every suggestion raised micro-F1 from 77.4\% to 84.1\%, adding five correct groups and two false positives. To test energy estimates separately, we used 256 training and 128 test photos from Nutrition5k. The editable rule had a mean absolute error of 142.75~kcal before any corrections. A ridge model trained on category areas reduced this to 119.48~kcal under fixed overhead imaging. Its median absolute error was higher. The application keeps portions editable because camera distance and hidden ingredients remain uncertain.
 \par\textbf{Public project repository}\par\teamrepo
 \end{abstract}
 \begin{IEEEkeywords}
@@ -22,18 +29,22 @@ Food recognition, instance segmentation, test-time augmentation, portion estimat
 \section{Introduction}
 How much does a missed ingredient change a meal estimate? In one bibimbap photo, the first pass found meat, vegetables and sauce but missed the egg. Adding a 50~g fried egg increases the estimate by 98~kcal. A classifier that returns a single dish name gives the user little help in finding this omission.
 
-We investigate whether a second view of the same photo can recover missing ingredients at a manageable computational cost. We combine area-filtered masks with a rotation check and show the proposed additions separately. On nine canteen meals, the two passes together found 29 of 36 labeled food groups. Users can inspect the regions, verify additions and correct the portions before saving a meal.
+We ask two questions. Can a second view expose an ingredient that the model missed, and how well does visible area predict energy? We display disagreements between views so that the user can inspect a proposed addition before accepting its calories. On nine meals, the two views found 29 of 36 labeled groups. In a separate Nutrition5k experiment, using area by category reduced mean absolute error by 23.27~kcal compared with our unedited application.
 
 \subsection{Project access}
 The link in the abstract opens the code, nine meal photos, results and a \href{https://github.com/Cao123456-dot/CanteenVision/blob/main/docs/CanteenVision_Demo.mp4}{\underline{33-second demonstration}}. A reader can inspect these materials without signing in. To analyze a new photo, run the application locally as described in Section~\ref{sec:reproduce}.
 
 \section{Related Work}
-FoodSeg103 provides pixel-level ingredient masks and illustrates the difficulty of separating overlapping foods~\cite{foodseg}. We use a public YOLOv8n segmentation checkpoint distributed under the FoodSeg103 name~\cite{model,yolo}. Our method groups its ingredient labels, resolves overlaps and tests for missed foods after rotation. Nutrition5k includes measured food masses and nutrients, multiple views and depth information~\cite{nutrition5k}. A single RGB photo lacks this physical scale. We display each estimate and allow users to enter the net weight of the meal.
+FoodSeg103 provides pixel-level ingredient annotations for mixed dishes~\cite{foodseg}. We use a public YOLOv8n segmentation checkpoint~\cite{model,yolo} and map its masks to editable servings. Our canteen labels describe group presence, so we evaluate recognition at the image level.
+
+Shanmugam \emph{et al.} show that aggregating transformed predictions can reverse some correct decisions~\cite{tta}. For food logging, an extra label also adds a serving. We use disagreement to form a short list of proposed additions. Users see each region before changing their meal.
+
+Nutrition5k links food imagery to ingredient masses and nutritional values~\cite{nutrition5k}. We use its overhead RGB images to isolate what visible area can predict without depth or input weights. We compare this fixed-camera setting with the portion rule designed for user photos.
 
 \section{Technical Solution}
 \subsection{Finding visible foods}
-The application corrects image orientation, preserves the aspect ratio and pads the input to $768\times768$ pixels. We keep supported labels with scores of at least 0.18, then perform class-wise nonmaximum suppression at a box IoU of 0.50. We reconstruct instance masks from 32 prototypes, threshold at logit zero, crop to each box and map pixels back to the photo.
 \IEEEpubidadjcol
+The application corrects image orientation, preserves the aspect ratio and pads the input to $768\times768$ pixels. We keep supported labels with scores of at least 0.18, then perform class-wise nonmaximum suppression at a box IoU of 0.50. We retain up to 45 detections and reconstruct instance masks from 32 prototypes. We threshold at logit zero, crop to each box and map pixels back to the photo.
 
 We process instances in descending score order. A mask must cover at least 0.8\% of the image both before and after removing pixels already assigned to higher-scoring instances. We merge surviving regions that share a food category. This rule prevents a pixel from contributing to several initial portions.
 
@@ -57,9 +68,18 @@ For a final serving of $m_i$ grams with energy density $e_i$ in kcal per 100~g, 
 \end{equation}
 We use the same calculation for protein, fat and carbohydrates. The table includes cooked rice and fried egg from FoodData Central~\cite{usda}, plus representative values for mixed foods. Users can add oil or correct a category. The 380~g reference is a starting point. The cap and the average with typical servings allow the final sum to differ from 380~g. The browser saves only the selected foods, quantities, date and meal type. It computes daily totals before rounding and supports CSV export.
 
+\subsection{Learning from fixed-camera photos}
+For the separate energy experiment, we freeze segmentation and fit two ridge regressions. The first uses only the fraction of the image covered by food. The second uses the visible fraction for each of the 15 nutrition categories. Oil is entered manually in the app, so its mask feature is always zero. No model receives the reference weight or ingredient list.
+
+Let $z_k$ denote the features of photo $k$, standardized with training means and population standard deviations. Constant features are set to zero. Given a training energy $E_k$ and the training mean $\bar E$, we solve
+\begin{equation}
+\min_b\ \sum_k(E_k-\bar E-z_k^\top b)^2+10\|b\|_2^2.
+\end{equation}
+We solve the normal equations directly with a fixed penalty of 10 for both models. The output is $\max(0,\bar E+z^\top b)$. The repository includes the fitted coefficients, centering and scaling values. This experiment assumes a consistent camera position.
+
 \section{Experiments}
 \subsection{Data and protocol}
-We used nine canteen photographs, excluding a watermarked image of uncertain origin. We visually annotated the presence of rice, noodles, egg, vegetables, protein foods, tofu and sauce. The protein group pools meat, poultry, fried meat and seafood. The photographs contain 36 positive image--group pairs. We used the published weights without fine-tuning.
+We used nine canteen photographs, excluding a watermarked image of uncertain origin. We visually annotated the presence of rice, noodles, egg, vegetables, protein foods, tofu and sauce. The protein group pools meat, poultry, fried meat and seafood. The photographs contain 36 positive image--group pairs. We kept the segmentation weights fixed. No pixel masks or measured energy references are available for these nine meals. The two energy regressions use a separate dataset described in Section~\ref{sec:energy}.
 
 \begin{table}[!t]
 \centering
@@ -123,6 +143,8 @@ All five views & 29 & 6 & 80.6\% & 81.7\% \\
 \end{table}
 
 The half-turn recovered the same 29 positive labels as all five views with two fewer false positives. A mirror image added only one correct group and two errors. We retained the half-turn because it offered the strongest precision--recall balance among the tested views with only one extra model call.
+
+We checked whether a single meal drove this choice. In each of nine trials, we omitted one photo and selected the best rule by micro-F1 on the other eight, allowing at most two passes. All nine trials selected the half-turn. The area threshold and choice of candidate views remained fixed, so this diagnostic measures sensitivity to individual meals within the pilot.
 
 \subsection{Which groups benefited?}
 Table~\ref{tab:groups} separates the correct and extra predictions for each group. The second pass recovered rice twice, and egg, protein foods and sauce once each. Both extra predictions were sauce. The first pass found five of eight rice servings. With review, seven were visible to the user. In contrast, neither pass found the single labeled tofu serving. The small counts for noodles and tofu make their individual results especially sensitive to a single meal.
@@ -199,6 +221,39 @@ For a numerical check, we changed the rice in meal 011 from 142~g to 100~g. At 1
 \label{fig:app}
 \end{figure}
 
+\subsection{Energy estimates on Nutrition5k}
+\label{sec:energy}
+We used the official overhead train and test lists~\cite{nutrition5k} and kept entries with positive mass and energy. We sorted each list by the SHA-256 hash of the dish ID and selected the first 256 training and 128 test entries. We found no overlapping IDs or identical image files across splits. The test set had a median mass of 189.5~g and mean energy of 266.76~kcal. We used only the upright RGB image, with the same first-pass thresholds as the app. Training determined the constant baseline, all scaling values and both regressions.
+
+For each test dish $k$ we computed the signed error $e_k=\hat E_k-E_k$. We report mean absolute error (MAE), median absolute error and mean signed error (bias) in kcal. Negative bias indicates underestimation. We retained all 128 photos. Five yielded no usable regions. The editable rule then starts at zero, while each regression uses the prediction for an all-zero area vector.
+
+\begin{table}[!t]
+\centering
+\caption{Energy estimation on 128 held-out Nutrition5k images. All errors are in kcal.}
+\label{tab:energy}
+\begin{tabular}{lrrr}
+\toprule
+Estimator & MAE & Median $|e|$ & Bias \\
+\midrule
+Training median & 172.75 & 153.62 & $-46.59$ \\
+Editable rule, no edits & 142.75 & \textbf{85.76} & $-30.94$ \\
+Ridge, total area & 131.45 & 102.13 & $-8.98$ \\
+Ridge, category areas & \textbf{119.48} & 102.06 & $-9.17$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{energy.png}
+\caption{Each point represents a test dish. Points below the dashed equality line indicate underestimation. Both estimators miss some high-energy dishes, including the 950~kcal example at the lower right.}
+\label{fig:energy}
+\end{figure}
+
+Separating categories reduced MAE by 11.97~kcal compared with total area alone and by 16.3\% compared with the unedited rule (Table~\ref{tab:energy}). The ranking changed for median absolute error. The unedited rule had a lower median by 16.30~kcal. On the 123 photos with detections, the respective MAEs were 122.80~kcal for category areas and 142.96~kcal for the editable rule. The average advantage thus persisted when we excluded the five empty predictions.
+
+Fig.~\ref{fig:energy} shows large errors for some high-energy dishes. The most extreme case, \texttt{dish\_1563478751}, weighed 545~g. The reference lists about 239~g of beef and 191~g of pasta. The model assigned only 11.14\% of the image to vegetables and 0.88\% to poultry, with no noodles or beef. The editable rule returned 205~kcal and the category model returned 167~kcal against a reference of 950~kcal. Learning a better mapping from area to energy could not recover those missed foods.
+
 \newpage
 \subsection{Reproducing the application and experiments}
 \label{sec:reproduce}
@@ -215,35 +270,35 @@ The first screen opens in Chinese. Choose \emph{English} and select a sample. \e
 python setup_model.py
 python evaluate.py --out results
 python compare_views.py
+python nutrition5k.py --fit
 python -m unittest discover -s tests -v
 \end{verbatim}
-The first evaluation writes \texttt{metrics.json}, \texttt{predictions.csv} and visual comparisons to the results directory. The view comparison writes \texttt{views.json}. Use the published label counts for checking reproducibility because model-call times vary with CPU load.
+The first evaluation saves a summary, per-meal predictions and mask images under \texttt{results/}. See \texttt{views.json} for the rotation trials. The energy experiment uses the published features and writes new coefficients, \texttt{energy.json} and \texttt{energy.csv}. Use \texttt{python nutrition5k.py} to test the stored coefficients. Add \texttt{--extract --fit} to download the sampled images and rerun segmentation and training. Use the published label counts for checking reproducibility because model-call times vary with CPU load.
 \section{Discussion}
 Adding rotation improved recall but left the number of completely correct meals at two. Meal 013 illustrates why. The first pass labeled a region as pasta. Rotation recovered rice, but keeping both labels would count two starches and overstate the meal. The review interface lets the user change the original label or reject the new candidate. A future version could flag conflicting labels when the corresponding masks overlap substantially.
 
-We explored flips and rotations on this same small collection when selecting the second view. The reported gains are exploratory and may change on new meals. Image-level labels cannot measure pixel accuracy. Even correct masks leave depth, preparation and oil content unknown. A useful next test would pair independent photos with weighed ingredients and recipes to measure calorie error directly.
+We explored the area threshold and view choices on the same small collection. The consistency across omissions supports the choice within this pilot. New cafeteria menus, different phones and independent annotations are needed to assess transfer. Our broad protein label can hide subtype errors, and group recognition gives no measure of pixel accuracy.
 
-\subsection{Separating recognition from calorie error}
-A 10~g portion error changes the estimate for cooked rice by 13~kcal, for fried egg by 19.6~kcal and for cooking oil by 88.4~kcal under the current lookup table. A small amount of hidden oil can therefore matter more than a much larger region of rice. Better masks alone cannot address this uncertainty.
+\subsection{Where energy estimates fail}
+Portion size matters even with correct labels. Under the lookup table, a 10~g error changes the estimate by 13~kcal for rice, 19.6~kcal for fried egg and 88.4~kcal for oil. Hidden oil can therefore matter more than a large visible region of vegetables.
 
-For a future weighed subset, let $E_k$ be an independent energy reference for meal $k$ and let $\hat E_k$ be the unedited estimate. For $n$ measured meals we would report the mean absolute error in kcal and the percentage error
-\begin{equation}
-\mathrm{MAPE}=\frac{100}{n}\sum_{k=1}^{n}
-\frac{|\hat E_k-E_k|}{E_k}.
-\end{equation}
-The evaluator accepts a separate CSV of positive reference values and ignores blank entries. None of the nine photos has such a reference, so we report no numerical calorie error.
+The category model tended to overestimate small portions and underestimate large ones. For the 53 test dishes under 150~g, its mean signed error was $+85.4$~kcal. For the 31 dishes weighing at least 300~g, it was $-136.0$~kcal. We used reference masses only to diagnose the errors. These results explain why reporting a single average bias can hide important failures.
+
+\subsection{What transfers to a phone?}
+In fixed overhead images, area carries information about physical size. Moving a phone closer changes the apparent area of a meal without changing its mass. We therefore keep the trained model separate from the phone workflow. A useful next experiment would photograph each weighed canteen meal at two distances and compare the unedited rule, the trained model and the user's corrected estimate against a recipe-based reference. The current study did not measure the effect of human corrections.
 
 \section{Conclusion}
-CanteenVision links visible food regions to an editable nutritional estimate. The rotation check recovered five missed groups and introduced two false positives. Showing these candidates separately gives users a way to correct omissions before logging a meal.
+CanteenVision links visible regions to editable portions. Rotation recovered five missed groups and added two false positives on nine photos. On 128 separate overhead images, category areas reduced mean absolute error from 142.75 to 119.48~kcal, although the editable rule had the lower median error. Missed ingredients and changing camera distance remain key limits for everyday use.
 
 \section{Description of Member Contributions}
 \teamcontributions
 
-\begin{thebibliography}{5}
+\begin{thebibliography}{6}
 \raggedright
 \bibitem{foodseg} X. Wu \emph{et al.}, A large-scale benchmark for food image segmentation, in \emph{Proc. ACM Multimedia}, 2021. \url{https://arxiv.org/abs/2105.05409}
 \bibitem{model} magnusdtd, \emph{YOLOv8 FoodSeg103}, Hugging Face. \url{https://huggingface.co/magnusdtd/yolov8-foodseg103}
 \bibitem{yolo} Ultralytics, \emph{YOLOv8}. \url{https://docs.ultralytics.com/models/yolov8/}
+\bibitem{tta} D. Shanmugam, D. Blalock, G. Balakrishnan, and J. Guttag, Better aggregation in test-time augmentation, in \emph{Proc. ICCV}, 2021. \url{https://arxiv.org/abs/2011.11156}
 \bibitem{nutrition5k} Q. Thames \emph{et al.}, Nutrition5k: Towards automatic nutritional understanding of generic food, in \emph{Proc. CVPR}, 2021. \url{https://github.com/google-research-datasets/Nutrition5k}
 \bibitem{usda} USDA Agricultural Research Service, \emph{FoodData Central}, SR Legacy records 169757 and 173423. \url{https://fdc.nal.usda.gov/}
 \end{thebibliography}
